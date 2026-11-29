@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>外壁仕上数量積算スキル（gaiheki-shiage-sekisan）検証結果｜公共工事の設計図書による効果測定</title>
+<meta name="description" content="公開されている公共工事の設計図書を用い、Claude向けエージェントスキル gaiheki-shiage-sekisan（外壁仕上数量積算）が拾った数量を、同じ案件で公開されている参考数量書と突き合わせた検証記録。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="外壁仕上数量積算スキル（gaiheki-shiage-sekisan）検証結果">
+<meta property="og:description" content="公共工事の設計図だけを渡して外壁仕上の数量を拾わせ、公開されている参考数量書と突き合わせた記録。">
+<style>
+:root{
+  --ink:#1b1b1d; --sub:#5c5f66; --line:#dfe1e5; --bg:#fff; --soft:#f6f7f9;
+  --accent:#1f5c8b; --good:#1d6f42; --bad:#9a3412;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;
+  font-size:16px; line-height:1.85; letter-spacing:.01em;
+}
+.wrap{max-width:900px; margin:0 auto; padding:0 20px 96px}
+header.hd{border-bottom:1px solid var(--line); margin-bottom:36px; padding:56px 0 28px}
+.eyebrow{font-size:13px; letter-spacing:.14em; color:var(--accent); font-weight:700; margin:0 0 14px}
+h1{font-size:28px; line-height:1.5; margin:0 0 18px; font-weight:700}
+h1 .code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.82em; background:var(--soft); border:1px solid var(--line); border-radius:5px; padding:1px 7px; white-space:nowrap}
+.lead{font-size:16.5px; color:var(--sub); margin:0}
+h2{font-size:21px; margin:62px 0 18px; padding-bottom:10px; border-bottom:2px solid var(--ink); font-weight:700; scroll-margin-top:18px}
+h3{font-size:18px; margin:40px 0 14px; padding-left:11px; border-left:4px solid var(--accent); font-weight:700; scroll-margin-top:18px}
+h4{font-size:16px; margin:28px 0 10px; font-weight:700}
+h5{font-size:15px; margin:22px 0 8px; font-weight:700; color:#33363b}
+p{margin:0 0 16px}
+ul,ol{margin:0 0 16px; padding-left:1.5em}
+li{margin:0 0 7px}
+a{color:var(--accent)}
+.note{font-size:14px; color:var(--sub)}
+/* 目次 */
+nav.toc{border:1px solid var(--line); border-radius:8px; background:var(--soft); padding:20px 24px; margin:0 0 8px}
+nav.toc h2{font-size:15px; letter-spacing:.08em; margin:0 0 12px; padding:0; border:0}
+nav.toc ol{list-style:none; counter-reset:toc; margin:0; padding:0}
+nav.toc > ol > li{counter-increment:toc; margin:0 0 12px; padding:0}
+nav.toc > ol > li:last-child{margin:0}
+nav.toc > ol > li > a{font-weight:700; text-decoration:none}
+nav.toc > ol > li > a:hover{text-decoration:underline}
+nav.toc > ol > li > a::before{content:counter(toc) "．"; color:var(--sub)}
+nav.toc .sub{list-style:none; margin:3px 0 0; padding:0 0 0 1.6em; font-size:14px; line-height:1.9}
+nav.toc .sub li{display:inline; margin:0}
+nav.toc .sub li:not(:last-child)::after{content:"／"; color:var(--line); padding:0 .35em}
+nav.toc .sub a{color:var(--sub)}
+nav.toc .plain{counter-increment:none}
+nav.toc .plain::before{content:"" !important}
+/* 表 */
+.tablewrap{overflow-x:auto; margin:0 0 20px; -webkit-overflow-scrolling:touch}
+table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:560px}
+caption{text-align:left; font-size:14px; color:var(--sub); padding:0 0 8px}
+th,td{border:1px solid var(--line); padding:8px 11px; vertical-align:top}
+thead th{background:var(--soft); font-weight:700; text-align:center; line-height:1.5}
+tbody th{background:var(--soft); font-weight:400; text-align:left; white-space:nowrap}
+td.n{text-align:right; font-variant-numeric:tabular-nums}
+tr.total th,tr.total td{background:#eef2f6; font-weight:700}
+.dl th{width:30%}
+.pos{color:var(--good); font-weight:700}
+.neg{color:var(--bad); font-weight:700}
+/* 画像 */
+.cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(248px,1fr)); gap:18px; margin:0 0 22px}
+figure{margin:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--soft)}
+figure img{display:block; width:100%; height:auto}
+figcaption{font-size:13px; color:var(--sub); padding:9px 12px; background:#fff; border-top:1px solid var(--line)}
+.wide{margin:0 0 22px; border:1px solid var(--line); border-radius:8px; overflow:hidden}
+.wide img{display:block; width:100%; height:auto}
+.wide + .wide{margin-top:-4px}
+/* 数値タイル・ダウンロード */
+.kpi{display:grid; grid-template-columns:repeat(auto-fit,minmax(168px,1fr)); gap:14px; margin:0 0 26px}
+.kpi div{border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:6px; padding:14px 16px; background:var(--soft)}
+.kpi b{display:block; font-size:24px; line-height:1.3; font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px; color:var(--sub)}
+.dlbox{border:1px solid var(--line); border-radius:8px; padding:16px 18px; background:var(--soft); margin:0 0 22px}
+.dlbox p{margin:0 0 6px}
+.dlbox p:last-child{margin:0}
+.pending{border:1px dashed var(--line); border-radius:8px; padding:18px 20px; color:var(--sub); font-size:14.5px; background:var(--soft); margin:0 0 22px}
+footer{border-top:1px solid var(--line); margin-top:64px; padding-top:22px; font-size:13.5px; color:var(--sub)}
+footer ul{padding-left:1.3em}
+@media(max-width:640px){
+  header.hd{padding:36px 0 22px}
+  h1{font-size:23px}
+  h2{font-size:19px; margin:48px 0 16px}
+  h3{font-size:17px}
+  body{font-size:15.5px}
+  nav.toc{padding:16px 18px}
+  nav.toc .sub{padding-left:1.2em}
+}
+@media print{
+  body{font-size:10.5pt}
+  .wrap{max-width:none; padding:0}
+  nav.toc{break-inside:avoid}
+  h2,h3{page-break-after:avoid}
+  table{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hd">
+  <p class="eyebrow">検証結果公開ページ</p>
+  <h1>Claude 向けエージェントスキル<br><span class="code">gaiheki-shiage-sekisan</span>（外壁仕上数量積算）の効果測定</h1>
+  <p class="lead">公開されている公共工事の設計図書を用い、スキルが拾った外壁仕上の数量を、同じ案件の参考数量書と突き合わせた記録です。案件ごとに追記していきます。</p>
+</header>
+
+<p>検証の手順は単純です。発注者が公開している<strong>設計図だけをスキルに渡して</strong>外壁仕上の数量を拾わせ、出てきた数量を、同じ案件で公開されている<strong>参考数量書（工事費内訳書）と突き合わせます</strong>。参考数量書は答え合わせが終わるまでスキルに渡していません。</p>
+
+<p>数量書が公開されていない案件もあります。その場合は、<strong>規模が小さいものに限って、こちらで手計算して確かめています</strong>。どの案件を何と突き合わせたかは、各案件の「検証結果」に書いてあります。</p>
+
+<p>積算の自動化は「平均的にどれくらい合うか」よりも、<strong>どこで外すか</strong>のほうが実務では重要です。そのため、合った項目と同じ重みで、外した項目とその原因も載せています。</p>
+
+<!-- ============ 目次：検証を追記したら、ここに <li> を1つ足してください ============ -->
+<nav class="toc">
+  <h2>目次</h2>
+  <ol>
+    <li>
+      <a href="#case1">狭山市市営住宅鵜ノ木台団地外壁等改修工事</a>
+      <ul class="sub">
+        <li><a href="#case1-input">案件と渡したもの</a></li>
+        <li><a href="#case1-output">生成物</a></li>
+        <li><a href="#case1-time">所要時間</a></li>
+        <li><a href="#case1-result">検証結果</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#case2">狭山市立新狭山小学校校舎改修工事（Ｂ棟）</a>
+      <ul class="sub">
+        <li><a href="#case2-input">案件と渡したもの</a></li>
+        <li><a href="#case2-output">生成物</a></li>
+        <li><a href="#case2-time">作業の経過</a></li>
+        <li><a href="#case2-result">検証結果</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#case3">市立長井中学校部室新築工事（横須賀市）</a>
+      <ul class="sub">
+        <li><a href="#case3-input">案件と渡したもの</a></li>
+        <li><a href="#case3-output">生成物</a></li>
+        <li><a href="#case3-time">所要時間</a></li>
+        <li><a href="#case3-result">検証結果</a></li>
+      </ul>
+    </li>
+    <li class="plain"><a href="#matome">まとめ</a></li>
+  </ol>
+</nav>
+<p class="note">検証した案件を順に追記していきます。</p>
+
+<!-- ============================== 検証 1 ============================== -->
+<section id="case1">
+<h2>１．狭山市市営住宅鵜ノ木台団地外壁等改修工事</h2>
+
+<div class="kpi">
+  <div><b>−1.0<span style="font-size:.6em">%</span></b><span>総量（施工数量調査）の誤差</span></div>
+  <div><b>1 時間 22 分</b><span>最初の依頼から最終版まで</span></div>
+  <div><b>9 面 / 4 仕上</b><span>最終版の集計範囲</span></div>
+</div>
+
+<h3 id="case1-input">案件と渡したもの</h3>
+
+<div class="tablewrap">
+<table class="dl">
+<caption>案件の概要</caption>
+<tbody>
+<tr><th>工事名</th><td>狭山市市営住宅鵜ノ木台団地外壁等改修工事（公告 2026年4月13日）</td></tr>
+<tr><th>発注者</th><td>埼玉県狭山市</td></tr>
+<tr><th>建物</th><td>RC造 4階建・32戸・1棟</td></tr>
+<tr><th>改修後の外部仕上</th><td>
+符号F 外壁：アクリルゴム系弾性ローラータイル＋超耐候・超低汚染バイオマス樹脂複合無機塗料（コンクリート打放面）<br>
+符号G 階段室手摺壁：可とう型改修塗材RE 塗布（モルタル塗り下地）<br>
+符号K ボード面：フレキシブルボード t5 新設＋EP-G（バルコニー隔て板・階段室腰壁）<br>
+符号I 軒裏・上裏：水性アクリルシリコン樹脂系軒天用仕上塗材（コンクリート打放面）
+</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>設計図書一式と参考数量書は、狭山市のウェブサイトで公開されています。</p>
+<ul>
+<li><a href="https://www.city.sayama.saitama.jp/jigyo/nyusatsu/hacchukeiyaku/nyusatukoukoku/hachyuanken/20260413.files/8-1-3_sekkeizu.pdf">設計図（PDF・2,901KB）</a></li>
+<li><a href="https://www.city.sayama.saitama.jp/jigyo/nyusatsu/hacchukeiyaku/nyusatukoukoku/hachyuanken/20260413.files/8-1-4_sankousuuryousyo.pdf">参考数量書（PDF・1,097KB）</a></li>
+</ul>
+
+<p>スキルに渡したのは、上記の設計図（CAD から出力されたベクトル PDF。立面図・平面図・断面図・詳細図・仕上表・建具表を含む）と、ストリートビューで撮った外観のスクリーンショットです。写真は面積の計測には使わず、「どの部位がどの材質か」の確認だけに使っています。</p>
+
+<!-- 画像カード：image/ に置いたファイル名に合わせて <figure> を増減してください。
+     ファイル名は半角英数（例 image/sv-01.jpg）にしておくと、サーバを移しても崩れません。 -->
+<div class="cards">
+  <figure><img src="image/sv-01.png" alt="鵜ノ木台団地の外観（ストリートビュー）"><figcaption>外観①</figcaption></figure>
+  <figure><img src="image/sv-02.png" alt="鵜ノ木台団地の外観（ストリートビュー）"><figcaption>外観②</figcaption></figure>
+  <figure><img src="image/sv-03.png" alt="鵜ノ木台団地の外観（ストリートビュー）"><figcaption>外観③</figcaption></figure>
+  <figure><img src="image/sv-04.png" alt="鵜ノ木台団地の外観（ストリートビュー）"><figcaption>外観④</figcaption></figure>
+  <figure><img src="image/sv-05.png" alt="鵜ノ木台団地の外観（ストリートビュー）"><figcaption>外観⑤</figcaption></figure>
+  <figure><img src="image/sv-06.png" alt="鵜ノ木台団地の外観（ストリートビュー）"><figcaption>外観⑥</figcaption></figure>
+  <figure><img src="image/sv-07.png" alt="鵜ノ木台団地の外観（ストリートビュー）"><figcaption>外観⑦</figcaption></figure>
+</div>
+
+<h3 id="case1-output">生成物</h3>
+
+<p>成果物は Excel ブック 1 つと、範囲判定の確認画像です。Excel は「集計表」シートと、面ごとの「数量計算書」9 シートで構成されています。数量計算書には<strong>外形から欠除を引く計算過程</strong>がそのまま残るため、人が検算できます。</p>
+
+<div class="dlbox">
+<p><strong>外壁仕上集計表_狭山市市営住宅鵜ノ木台団地.xlsx</strong></p>
+<p class="note"><a href="image/外壁仕上集計表_狭山市市営住宅鵜ノ木台団地.xlsx">ダウンロード</a>（集計表＋数量計算書 9 シート）</p>
+</div>
+
+<div class="tablewrap">
+<table>
+<caption>集計表シートの内容（単位：㎡）</caption>
+<thead>
+<tr><th>面</th><th>F<br>ローラータイル系</th><th>G<br>改修塗材 RE</th><th>K<br>ボード＋EP-G</th><th>I<br>軒天用仕上塗材</th><th>面 計</th></tr>
+</thead>
+<tbody>
+<tr><th>南面外壁</th><td class="n">474.41</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">474.41</td></tr>
+<tr><th>北面外壁</th><td class="n">438.91</td><td class="n">—</td><td class="n">52.20</td><td class="n">—</td><td class="n">491.11</td></tr>
+<tr><th>西面外壁</th><td class="n">97.55</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">97.55</td></tr>
+<tr><th>東面外壁</th><td class="n">97.55</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">97.55</td></tr>
+<tr><th>階段室側壁</th><td class="n">367.60</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">367.60</td></tr>
+<tr><th>階段室奥壁</th><td class="n">26.43</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">26.43</td></tr>
+<tr><th>階段室手摺壁</th><td class="n">—</td><td class="n">86.45</td><td class="n">—</td><td class="n">—</td><td class="n">86.45</td></tr>
+<tr><th>バルコニー隔て板</th><td class="n">—</td><td class="n">—</td><td class="n">108.87</td><td class="n">—</td><td class="n">108.87</td></tr>
+<tr><th>軒裏・上裏</th><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">480.19</td><td class="n">480.19</td></tr>
+<tr class="total"><th>合　計</th><td class="n">1,502.45</td><td class="n">86.45</td><td class="n">161.07</td><td class="n">480.19</td><td class="n">2,230.16</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>立面の見付に現れない部位——階段室の側壁・奥壁・手摺壁、軒裏・上裏、バルコニー隔て板——は、断面図と詳細図（1/100・1/50）まで追って別に計上しています。縮尺は図面に記載された寸法から逆算し、縦横 2 方向で一致を確認しました（立面：横 96.675mm/pt・縦 96.637mm/pt）。</p>
+
+<h4>範囲判定図</h4>
+
+<p>どの面をどの仕上として拾ったかを、立面ごとに色分けした確認用の画像です。<strong>塗り残しがあれば拾い漏れ、余計な所まで塗られていれば範囲の取りすぎ</strong>——数字を検算する前に、これを見れば範囲の誤りが見つかります。</p>
+
+<!-- 範囲判定図：image/ に置いたファイル名に合わせて <figure> を増減してください。 -->
+<figure class="wide">
+  <img src="image/range1-01.png" alt="鵜ノ木台団地の範囲判定図（南面・北面・西面の立面）">
+  <figcaption>南面・北面・西面の立面を縦に並べた範囲判定図</figcaption>
+</figure>
+
+<h3 id="case1-time">所要時間</h3>
+
+<div class="tablewrap">
+<table>
+<caption>最初の依頼（14:16）から最終版の出力（15:38）まで、計 1 時間 22 分</caption>
+<thead><tr><th>時刻</th><th>内容</th><th>所要</th></tr></thead>
+<tbody>
+<tr><th>14:16〜14:46</th><td>PDF 解析・縮尺逆算・立面の外形／開口の計測、4 面の集計表と範囲判定図を初版出力</td><td class="n">30 分</td></tr>
+<tr><th>14:51〜14:58</th><td>階段室側壁の追加（階段部平面図からの実測）</td><td class="n">7 分</td></tr>
+<tr><th>15:02〜15:04</th><td>階段室奥壁の追加</td><td class="n">2 分</td></tr>
+<tr><th>15:09〜15:16</th><td>奥壁の数量検証 → 階段室高さの取り違えを発見し、側壁も含めて修正</td><td class="n">7 分</td></tr>
+<tr><th>15:18〜15:23</th><td>階段室手摺壁の追加</td><td class="n">5 分</td></tr>
+<tr><th>15:24〜15:32</th><td>軒裏・上裏の追加（断面図から軒の出寸法を確定）</td><td class="n">8 分</td></tr>
+<tr><th>15:33〜15:38</th><td>バルコニー隔て板の追加と、仕上表記を改修後の内容へ全面書き換え</td><td class="n">5 分</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>時間を食ったのは初回の 30 分で、その大半は縮尺の逆算と、1/200 立面で建具が手摺に隠れて描かれている部分の判読に使われています。2 回目以降の追加・修正は、PDF から抽出した線分データをそのまま再利用できるため数分で終わっています。</p>
+
+<h3 id="case1-result">検証結果</h3>
+
+<p>答え合わせの結論は<strong>「総量はほぼ的中、部位間の配分で外した」</strong>です。</p>
+
+<div class="tablewrap">
+<table>
+<caption>参考数量書との比較（単位：㎡）</caption>
+<thead><tr><th>参考数量書の項目</th><th>参考数量書</th><th>スキル</th><th>差</th><th>差率</th></tr></thead>
+<tbody>
+<tr><th>高圧水洗／施工数量調査<br>（外壁＋軒裏＋階段室側壁＋上裏）</th><td class="n">2,003.0</td><td class="n">1,982.6</td><td class="n">−20.4</td><td class="n pos">−1.0%</td></tr>
+<tr><th>仕上塗材塗り（外壁・階段室側壁）F</th><td class="n">1,582.0</td><td class="n">1,502.5</td><td class="n">−79.5</td><td class="n">−5.0%</td></tr>
+<tr><th>軒天用仕上塗材塗り（軒裏・階段室上裏）I</th><td class="n">421.0</td><td class="n">480.2</td><td class="n">+59.2</td><td class="n neg">+14.1%</td></tr>
+<tr><th>階段室・手摺壁 仕上塗材 G</th><td class="n">91.7</td><td class="n">86.5</td><td class="n">−5.2</td><td class="n">−5.7%</td></tr>
+<tr><th>ボード塗装（両面）隔壁版 K</th><td class="n">132.0</td><td class="n">161.1</td><td class="n">+29.1</td><td class="n neg">+22.0%</td></tr>
+<tr><td style="padding-left:24px">うちバルコニー隔壁（片面）</td><td class="n">35.0</td><td class="n">54.4</td><td class="n">+19.4</td><td class="n neg">+55.5%</td></tr>
+<tr><td style="padding-left:24px">うち階段室隔壁（片面）</td><td class="n">32.4</td><td class="n">26.1</td><td class="n">−6.3</td><td class="n">−19.4%</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>合っていた点</h4>
+
+<p><strong>総量 2,003.0㎡ に対して 1,982.6㎡、誤差 −1.0%。</strong>しかも「外壁・軒裏・階段室側壁・階段室上裏」という<strong>集計範囲の括り方が参考数量書と完全に一致</strong>していました。特記仕様書の「外壁及び軒裏・上裏は施工数量調査を行うこと」に対応する数量が、まさにこの 2,003㎡です。</p>
+
+<p>部位の切り分けも参考数量書どおりでした。階段室側壁を外壁に含める、手摺壁だけモルタル下地の別仕上（可とう型改修塗材 RE）として分離する、バルコニー隔て板と階段室腰壁を同じボード面として両面計上する——いずれも同じ構成です。</p>
+
+<p>また、作業の途中で「階段室奥壁の数量が小さすぎないか」という指摘を受けて高さを取り直した判断も正解でした。北立面の開口見え掛かり高さ 9,961mm のまま出していれば、側壁・奥壁で 50㎡以上外していました。<strong>疑わしい数字を人が突いて、根拠図面を変えて拾い直させる</strong>という使い方が効くことがはっきりしました。</p>
+
+<h4>外した点とその原因</h4>
+
+<h5>① 外壁と軒裏の配分を 60〜80㎡ 取り違えた（最大の失点）</h5>
+<p>合計は合うのに配分がずれた、つまりどちらかの部位に余分に寄せています。最有力な原因は<strong>バルコニー上裏を 4 層で拾ったこと</strong>です。3 層（158㎡）にすると軒裏・上裏が 427.5㎡ となり、参考値 421 にほぼ一致します。1 階バルコニー下が土間で上裏が存在しない可能性を、図面だけで判断して要確認に落とさなかったのが甘いところでした。逆に外壁側は、外部巾木・パラペット・庇の小口・物入まわりといった<strong>立面見付に現れない細部</strong>を拾い切れていません。</p>
+
+<h5>② バルコニー隔て板を約 1.5 倍に見積もった</h5>
+<p>1.70㎡/枚（901×1,888）で拾いましたが、参考値から逆算すると <strong>1.09㎡/枚</strong>です。バルコニー手すり詳細図の「手摺天端より上に伸びる縦線」を隔て板と読みましたが、おそらく戸境壁の見え掛かりでした。<strong>線が何を表すかを確定しないまま寸法を採った</strong>のが原因です。報告では「要確認」と添えていましたが、自分の読み取りへの疑いが足りませんでした。</p>
+
+<h5>③ 階段室腰壁の枚数を数え落とした</h5>
+<p>12 枚としましたが、32.4㎡ から逆算すると 16 枚前後です。1/200 立面で最下階の腰壁を「開口」に含めて見落としています。<strong>面積の精度より「枚数・層数」のほうが誤差に効く</strong>のに、そこの確認を後回しにしていました。</p>
+
+<h5>④ そもそも集計範囲が狭かった</h5>
+<p>参考数量書には他に、シーリング 318m＋建具廻り 851m、鉄部塗装 511㎡＋細物 248㎡、駐輪場・プロパン庫の CB 壁 49.2㎡、階段室床 155㎡、爆裂補修 791 ヶ所などが並んでいます。「外部仕上の集計」としてはこれらも射程でした。<strong>最初に成果物の形（内訳書の工種構成）をすり合わせるべき</strong>でした。</p>
+
+<h5>⑤ 「参考値」を主たる根拠に据えた</h5>
+<p>建具表に「参考値」と明記された寸法・数量を、開口控除の主たる根拠にしています。結果として総量は合いましたが、根拠の格としては弱い選択でした。</p>
+
+<h4>報告時に要確認として挙げていた事項</h4>
+<ul>
+<li>東立面図が図面一式にないため、<strong>東面は西面と同一と仮定</strong>している</li>
+<li>階段室手摺壁の見付高さ 715mm は 1/100 図からの読み取り（±100mm で全体が ±12㎡ 動く）</li>
+<li>PS 扉 1,950×2,310 は建具表の参考値。実寸がこれより小さい場合、階段室奥壁の数量は増える</li>
+<li>バルコニー隔て板の枚数 32 枚は「各住戸 1 枚」の想定</li>
+</ul>
+<p class="note">外した 3 点（①②③）は、いずれもこの要確認リストに載っていた箇所から出ています。数量そのものより、<strong>どこが確かでどこが仮定なのかを出力に書かせること</strong>が効くという意味でもあります。</p>
+
+<h4>この検証を受けてスキルに追加した手順</h4>
+<ul>
+<li>面積より先に<strong>層数・枚数・か所数を確定</strong>する。1/200 で潰れている繰り返し要素は必ず詳細図（1/100・1/50）で数え直す</li>
+<li>1 か所 0.5㎡ 以下の開口・取合・器具類は<strong>公共建築数量積算基準により欠除しない</strong></li>
+<li>内訳書に渡す数量は、積算基準の丸め（小数点第 1 位、100 以上は整数）も併記する</li>
+<li>1 階まわり（土間取合い、1 階バルコニー下、GL ライン）は図面だけでは決まらないため、最初から要確認リストに載せる</li>
+<li>線状数量（シーリング等）とヶ所数の枠も、面積と同時に用意する</li>
+</ul>
+</section>
+
+<!-- ============================== 検証 2 ============================== -->
+<section id="case2">
+<h2>２．狭山市立新狭山小学校校舎改修工事（Ｂ棟）</h2>
+
+<div class="kpi">
+  <div><b>−28.8<span style="font-size:.6em">%</span></b><span>仕上5項目の計の誤差</span></div>
+  <div><b>第 3 版</b><span>人の指摘で作り直した回数</span></div>
+  <div><b>24 行</b><span>面×階の集計行数</span></div>
+</div>
+
+<p>1 件目より条件の悪い案件です。<strong>校舎が 4 棟つながっており</strong>、立面図には隣棟が同じ線幅で描き込まれています。しかも<strong>平面図と立面図で棟の境界が食い違う</strong>箇所があり、図面側に不整合がありました。検証の材料としてはこちらのほうが実務に近いと言えます。</p>
+
+<h3 id="case2-input">案件と渡したもの</h3>
+
+<div class="tablewrap">
+<table class="dl">
+<caption>案件の概要</caption>
+<tbody>
+<tr><th>工事名</th><td>狭山市立新狭山小学校校舎改修工事（公告 2026年4月15日）</td></tr>
+<tr><th>発注者</th><td>埼玉県狭山市</td></tr>
+<tr><th>集計の対象</th><td>Ｂ棟（RC造 3階建＋パラペット、総高 12,480mm）。1階 GL〜2FL 4,000／2階 3,600／3階 3,650／パラペット 1,230</td></tr>
+<tr><th>改修後の外部仕上</th><td>
+防水形複層塗材E（モルタル塗り面・コンクリート打放面）<br>
+防水形複層塗材E（ALC パネル面＝耐震補強部）<br>
+外装薄塗材E（コンクリート打放の見上げ面）<br>
+モルタル金鏝（外巾木）<br>
+けい酸カルシウム板 t6 目透し張り＋EP（外部天井）
+</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>設計図書は狭山市のウェブサイトで公開されています。</p>
+<ul>
+<li><a href="https://www.city.sayama.saitama.jp/jigyo/nyusatsu/hacchukeiyaku/nyusatukoukoku/hachyuanken/202604151.files/8-2-2_sekkeizu.pdf">設計図（PDF・15,200KB）</a></li>
+<li><a href="https://www.city.sayama.saitama.jp/jigyo/nyusatsu/hacchukeiyaku/nyusatukoukoku/hachyuanken/202604151.files/8-2-3_sankousuuryousyo.pdf">参考数量書（PDF・1,430KB）</a></li>
+</ul>
+
+<p>スキルに渡したのは、設計図 123 頁（A3、CAD から出力されたベクトル PDF）と、ストリートビューの外観写真 6 枚（2024年2月撮影）です。実際に使った図面は、Ｂ棟仕上表（A-10）、各階平面図（A-14〜17）、立面図（A-22・A-23）、矩計図・断面詳細図（A-32）、外階段の平面詳細図・断面詳細図（A-36）、天井伏図（A-39〜41）、建具キープラン（A-42〜45）、建具表（A-46〜48）です。</p>
+
+<!-- 画像カード：image/ に置いたファイル名に合わせて <figure> を増減してください（この案件は6枚）。 -->
+<div class="cards">
+  <figure><img src="image/ssy-01.png" alt="新狭山小学校Ｂ棟の外観（ストリートビュー）"><figcaption>外観①</figcaption></figure>
+  <figure><img src="image/ssy-02.png" alt="新狭山小学校Ｂ棟の外観（ストリートビュー）"><figcaption>外観②</figcaption></figure>
+  <figure><img src="image/ssy-03.png" alt="新狭山小学校Ｂ棟の外観（ストリートビュー）"><figcaption>外観③</figcaption></figure>
+  <figure><img src="image/ssy-04.png" alt="新狭山小学校Ｂ棟の外観（ストリートビュー）"><figcaption>外観④</figcaption></figure>
+  <figure><img src="image/ssy-05.png" alt="新狭山小学校Ｂ棟の外階段（ストリートビュー）"><figcaption>外観⑤</figcaption></figure>
+  <figure><img src="image/ssy-06.png" alt="新狭山小学校Ｂ棟の外階段（ストリートビュー）"><figcaption>外観⑥</figcaption></figure>
+</div>
+
+<h3 id="case2-output">生成物</h3>
+
+<p>成果物は Excel ブック 1 つと、範囲判定の確認画像です。この案件では<strong>各階平面図の判定図</strong>が特に効きました。棟の境界を 3 回間違えていますが、いずれも平面の判定図を見れば分かる誤りでした。</p>
+
+<div class="dlbox">
+<p><strong>仕上集計表_新狭山小学校_B棟.xlsx</strong></p>
+<p class="note"><a href="image/仕上集計表_新狭山小学校_B棟.xlsx">ダウンロード</a>（集計表 24 行＝面×階、数量計算書 7 シート）</p>
+</div>
+
+<div class="tablewrap">
+<table>
+<caption>集計表シートの内容（単位：㎡）</caption>
+<thead><tr><th>面</th><th>1階</th><th>2階</th><th>3階</th><th>パラペット</th><th>面 計</th></tr></thead>
+<tbody>
+<tr><th>南面外壁</th><td class="n">107.04</td><td class="n">94.35</td><td class="n">80.41</td><td class="n">50.59</td><td class="n">332.39</td></tr>
+<tr><th>北面外壁</th><td class="n">112.59</td><td class="n">80.52</td><td class="n">74.30</td><td class="n">32.84</td><td class="n">300.25</td></tr>
+<tr><th>東面外壁</th><td class="n">45.58</td><td class="n">39.98</td><td class="n">35.15</td><td class="n">13.48</td><td class="n">134.19</td></tr>
+<tr><th>西面外壁</th><td class="n">24.19</td><td class="n">22.14</td><td class="n">22.59</td><td class="n">11.02</td><td class="n">79.94</td></tr>
+<tr><th>便所部 西面外壁</th><td class="n">13.99</td><td class="n">12.59</td><td class="n">12.76</td><td class="n">4.30</td><td class="n">43.64</td></tr>
+<tr><th>外部天井（軒裏・上裏）</th><td class="n">33.60</td><td class="n">—</td><td class="n">35.93</td><td class="n">—</td><td class="n">99.56</td></tr>
+<tr><th>外部階段（階段室内側）</th><td class="n" colspan="4">階ごとに分けずに一括</td><td class="n">298.01</td></tr>
+<tr class="total"><th>合　計</th><td class="n" colspan="4"></td><td class="n">1,287.98</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>1 件目と違い、<strong>面ごとではなく「面×階」で集計</strong>しています。この建物は 1 階と 2 階で南北の伸び方が逆転しており、面全体を 1 つの矩形として拾うと合いません。各階平面図の通り芯座標から階ごとの外周線を読み、階の高さを掛けています。南側の軒天の出 1,101mm も、3 階壁とパラペットの平面上の差から求めました（矩計図から読んだ 1,300、天井伏図から読んだ 1,100〜1,560 より確度が高い）。</p>
+
+<p>仕上別の内訳は、モルタル塗り＋防水形複層塗材E 973.63／ALC 版＋防水形複層塗材E 53.97／打放＋防水形複層塗材E 71.94／打放＋外装薄塗材E 30.03／けい酸カルシウム板 t6＋EP 66.41／モルタル金鏝 24.68／塗膜防水 X-2 9.31／X-2 ノンスリップ 58.01 です。</p>
+
+<h4>範囲判定図</h4>
+
+<p>各階平面図に面ごとの外周範囲を描いたものと、立面ごとに仕上を色分けしたものです。確認の要点は、<strong>面ごとの範囲が棟の境界（EXP.J）で止まっているか</strong>、<strong>隣棟が前に建っていて見えない区間を除いているか</strong>、<strong>階ごとの形の違い（張出し・低層部）が反映されているか</strong>の 3 点です。</p>
+
+<!-- 範囲判定図：image/ に置いたファイル名に合わせて <figure> を増減してください。 -->
+<figure class="wide">
+  <img src="image/range2-01.png" alt="新狭山小学校Ｂ棟の範囲判定図">
+  <figcaption>範囲判定図 ①</figcaption>
+</figure>
+<figure class="wide">
+  <img src="image/range2-02.png" alt="新狭山小学校Ｂ棟の範囲判定図">
+  <figcaption>範囲判定図 ②</figcaption>
+</figure>
+<figure class="wide">
+  <img src="image/range2-03.png" alt="新狭山小学校Ｂ棟の範囲判定図">
+  <figcaption>範囲判定図 ③</figcaption>
+</figure>
+<figure class="wide">
+  <img src="image/range2-04.png" alt="新狭山小学校Ｂ棟の範囲判定図">
+  <figcaption>範囲判定図 ④</figcaption>
+</figure>
+
+<h3 id="case2-time">作業の経過</h3>
+
+<!-- 所要時間が分かれば、ここに1行足してください（1件目と同じ形式の表にできます）。 -->
+
+<div class="tablewrap">
+<table>
+<caption>人の指摘で 3 回作り直した</caption>
+<thead><tr><th>版</th><th>合計（㎡）</th><th>何を直したか</th></tr></thead>
+<tbody>
+<tr><th>第 1 版</th><td class="n">1,313.67</td><td>初版。西立面の左側（EXP.J より向こうのＣ棟）4,462mm をＢ棟として拾っていた</td></tr>
+<tr><th>第 2 版</th><td class="n">1,357.87</td><td>西面の範囲を通り芯Ｂから南側に修正。外階段の扱いを「外側の見付は方位別シート、階段室内側・段裏・床は外部階段シート」に統一</td></tr>
+<tr><th>第 3 版</th><td class="n">1,287.98</td><td>棟の範囲を立面図ではなく<strong>各階平面図</strong>から決める方式に変更。東面に混入していた背後のＣ棟・Ｄ棟 約 65㎡ を除外し、面×階の集計に組み替え</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>3 回の作り直しはいずれも<strong>棟の範囲の誤り</strong>が原因でした。立面図の外形線をそのまま信じたことが共通の原因で、ここから「棟の範囲と面の形は各階平面図で決め、立面図は高さ・仕上・開口の把握と整合確認に使う」という原則が確定しています。</p>
+
+<h3 id="case2-result">検証結果</h3>
+
+<p>答え合わせに使ったのは、上記の参考数量書（工事費内訳書。営繕積算システム RIBC2 で作成、97 頁、2026年4月14日付）のうち、Ｂ棟の細目別内訳（p.52〜59）です。数量は有効 3 桁に丸めた設計数量で、<strong>面別・階別の内訳はありません</strong>。そのため、差がどの面から出たかは切り分けられません。</p>
+
+<div class="tablewrap">
+<table>
+<caption>参考数量書（工事費内訳書）との比較（単位：㎡）</caption>
+<thead><tr><th>仕上</th><th>参考数量書</th><th>スキル</th><th>差</th><th>比</th></tr></thead>
+<tbody>
+<tr><th>防水形複層塗材E コンクリート面<br>（モルタル塗り＋打放）</th><td class="n">1,478</td><td class="n">1,045.57</td><td class="n">−432</td><td class="n neg">71%</td></tr>
+<tr><th>防水形複層塗材E ALC パネル面</th><td class="n">63.9</td><td class="n">53.97</td><td class="n">−9.9</td><td class="n">84%</td></tr>
+<tr><th>モルタル金鏝（巾木）</th><td class="n">33.1</td><td class="n">24.68</td><td class="n">−8.4</td><td class="n">75%</td></tr>
+<tr><th>外装薄塗材E コンクリート面（見上げ）</th><td class="n">79.6</td><td class="n">30.03</td><td class="n">−49.6</td><td class="n neg">38%</td></tr>
+<tr><th>けい酸カルシウム板 目透し＋EP（外部天井）</th><td class="n">60.3</td><td class="n">66.41</td><td class="n">+6.1</td><td class="n">110%</td></tr>
+<tr class="total"><th>計（上記 5 項目）</th><td class="n">1,714.9</td><td class="n">1,220.66</td><td class="n">−494</td><td class="n">71%</td></tr>
+</tbody>
+</table>
+</div>
+
+<p class="note">塗膜防水 X-2（9.31＋58.01＝67.32㎡）は、参考数量書側が屋上の立上りを含むため範囲が違い、単純比較できないので上表から外しています。鉄鋼面 SOP 71.7㎡ と天井廻縁 107m も、スキルの集計対象外でした。</p>
+
+<h4>外した原因</h4>
+
+<p>最大の項目で <strong>−432㎡（71%）</strong>。1 件目とは違い、<strong>はっきり足りない</strong>方向に外しました。参考数量書に面別の内訳がないため切り分けはできませんが、作業内容から次の候補が挙がります（数字は概算）。</p>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>候補</th><th>概算</th><th>内容</th></tr></thead>
+<tbody>
+<tr><th>開口部周囲の見込（抱き）</th><td class="n">約 50〜100㎡</td><td>積算基準では外壁に属する（スキル同梱の抜粋にも明記）。控除した開口の周長は計 522m。見込 0.10〜0.20m 相当が丸ごと抜けている</td></tr>
+<tr><th>パラペットの内側と笠木</th><td class="n">約 120㎡</td><td>依頼を「見付面・見上げ面」と解釈して屋上を対象外にした。延長約 103m、内側高さ約 1.0m、天端幅 0.15〜0.2m</td></tr>
+<tr><th>北面の西寄り（X 4,789〜19,263）</th><td class="n">約 180㎡</td><td>Ｃ棟が前に建つとして除外した区間。外壁改修の対象として残っていれば計上すべきだった（開口控除前）</td></tr>
+<tr><th>屋上の付属物・3階バルコニー</th><td class="n">—</td><td>ハト小屋・煙突・控え基礎、3 階バルコニー。いずれも対象外にした</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>残りの項目については原因がほぼ特定できました。</p>
+<ul>
+<li><strong>外装薄塗材 −49.6</strong>：外階段の段裏 24.54㎡ を、詳細図 A-36 に従って防水形複層塗材に入れていました。仕上表 A-10 どおり外装薄塗材へ移すと 54.57 になり、残差は約 25㎡。<strong>仕上表と詳細図が食い違ったとき、参考数量書は仕上表を採っていた</strong>とみられます</li>
+<li><strong>巾木 −8.4</strong>：33.1 ÷ 延長 107.3m ＝ 高さ 0.31m 相当。スキルが立面から読んだ 0.23m はやや低く、矩計から読める 0.40m でもありませんでした</li>
+<li><strong>けい酸カルシウム板 +6.1</strong>：参考数量書の 60.3㎡ は既存天井撤去 60.3㎡・天井廻縁 107m と整合します。スキルは範囲を少し広く取りすぎました</li>
+</ul>
+
+<h4>内訳書を使った総量の検算</h4>
+<p>参考数量書の中に、総量の検算に使える行があります。この構造が分かれば、面別の内訳がない内訳書でも突き合わせができます。</p>
+<ul>
+<li>下地清掃 立上り面 1,575 ＝ 1,478＋63.9＋33.1</li>
+<li>下地清掃 見上面 79.7 ≒ 外装薄塗材E 79.6</li>
+<li>コンクリート下地調整 1,511 ＝ 1,478＋33.1</li>
+<li>施工数量調査（打放し面・仕上塗材改修）1,622 ≒ 1,478＋63.9＋79.6</li>
+</ul>
+
+<h4>この検証を受けてスキルに追加した手順</h4>
+<ul>
+<li><strong>棟の範囲と面の形は各階平面図で決める。</strong>立面図の外形線は使わない（隣棟が同じ線幅で描き込まれる）。平面と立面で棟境が食い違ったら、採用した根拠と食い違いを要確認として報告する</li>
+<li><strong>集計は「面×階」で行う。</strong>階ごとに外周の形が違う（張出し・セットバック・低層部）ため、面全体を 1 つの矩形で拾わない</li>
+<li><strong>「外部仕上」の範囲は、内訳書（改修項目）の範囲と合わせる。</strong>開口の見込・パラペットの内側と笠木・手摺壁・塔屋も外壁改修に入る。依頼の言葉を狭く解釈せず、迷ったら範囲を確認する</li>
+<li>見込・笠木は見付だけでは落ちるため、<strong>拾い漏れチェックリスト</strong>として手順に組み込む</li>
+<li>集計表は部位（外壁／外部天井）を先に分け、その中で仕上別に列を立てる</li>
+</ul>
+
+<h4>未解決・要確認</h4>
+<ul>
+<li><strong>西面の棟境界</strong>：平面図では EXP.J が境界と読めるが、立面図の線引きが異なる。図面側の不整合</li>
+<li>外階段の東側壁（教室界壁）内面 78.30㎡ は、階高 3,600 − スラブ 120 で全面壁と仮定。開口・凹凸は未反映</li>
+<li>耐震補強部（ALC 版 厚 125）の範囲は GL+102〜+7,569（1・2階）と判定。内訳書 63.9㎡ に対し約 10㎡ 少ない</li>
+<li>特記仕様書 A-01 の「適用基準等」は<strong>埼玉県建築工事実務要覧</strong>。同要覧が優先する場合は数量が変わりうる</li>
+</ul>
+</section>
+
+<!-- ============================== 検証 3 ============================== -->
+<section id="case3">
+<h2>３．市立長井中学校部室新築工事（横須賀市）</h2>
+
+<div class="kpi">
+  <div><b>約 25 分</b><span>図面の受領から納品まで</span></div>
+  <div><b>127.01 ㎡</b><span>集計した外壁面積</span></div>
+  <div><b>写真なし</b><span>図面の表現だけで判定</span></div>
+</div>
+
+<p>前 2 件とは条件が 3 つ違います。<strong>新築工事</strong>であること、<strong>外観写真を渡していない</strong>こと、そして<strong>公開された数量書がない</strong>ことです。規模が小さいので、答え合わせはこちらで手計算して行いました。</p>
+
+<h3 id="case3-input">案件と渡したもの</h3>
+
+<div class="tablewrap">
+<table class="dl">
+<caption>案件の概要</caption>
+<tbody>
+<tr><th>工事名</th><td>市立長井中学校部室新築工事</td></tr>
+<tr><th>発注者</th><td>神奈川県横須賀市</td></tr>
+<tr><th>建物</th><td>軽量鉄骨造 平屋建、部室 7 室が一列。建築面積＝延床面積 66.78㎡（17.39×3.84）。片流れ屋根 3/10 勾配、1FL＝GL+100、天井高 2,400</td></tr>
+<tr><th>外部仕上</th><td>
+記号② 窯業系サイディング t16 縦張（防火構造 PC030BE-9202）＋透湿防水シート＋胴縁：GL+300 〜 上端<br>
+記号③ コンクリート打放し B 種（基礎立上り露出部）：GL 〜 GL+300<br>
+外部天井（軒裏）はなし。軒の出がほぼ無く、仕上表・矩計図にも軒裏の仕上の記載がない
+</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>設計図書は横須賀市の入札情報ページで公開されています。</p>
+<ul>
+<li><a href="https://nyusatsu.city-yokosuka.jp/past_article/keiyaku/kouzi/2023/20230915/5051000173/shiyo.html">市立長井中学校部室新築工事 設計図書</a>（設計書・図面）</li>
+</ul>
+
+<p>スキルに渡したのは図面 23 頁（A3、CAD から出力されたベクトル PDF。A-00〜A-11、S-01〜S-07、E-01〜E-04）だけです。実際に使ったのは、仕上表（A-04）、平面図・立面図・断面図（A-05）、平面詳細図 1/50（A-06）、矩計図 1/20（A-07）、建具表・展開図（A-08）、配置図・求積図（A-03）です。</p>
+
+<p><strong>外観写真は渡していません。</strong>前 2 件では「どの部位がどの材質か」の確認に写真を使いましたが、この案件は未完成の新築なので写真が存在しません。代わりに、仕上表・凡例記号・矩計図の 3 点を突き合わせて材質を判定しています。</p>
+
+<h3 id="case3-output">生成物</h3>
+
+<p>成果物は Excel ブック 1 つと、範囲判定の確認画像です。</p>
+
+<div class="dlbox">
+<p><strong>仕上集計表_長井中学校部室.xlsx</strong></p>
+<p class="note"><a href="image/仕上集計表_長井中学校部室.xlsx">ダウンロード</a>（集計表 4 行＝面×1階、数量計算書 4 シート）</p>
+</div>
+
+<div class="tablewrap">
+<table>
+<caption>集計表シートの内容（単位：㎡）</caption>
+<thead><tr><th>面</th><th>② サイディング t16</th><th>③ 打放し B 種</th><th>面 計</th></tr></thead>
+<tbody>
+<tr><th>南面外壁 1階</th><td class="n">12.29</td><td class="n">1.15</td><td class="n">13.44</td></tr>
+<tr><th>北面外壁 1階</th><td class="n">12.29</td><td class="n">1.15</td><td class="n">13.44</td></tr>
+<tr><th>西面外壁 1階</th><td class="n">34.81</td><td class="n">5.22</td><td class="n">40.03</td></tr>
+<tr><th>東面外壁 1階</th><td class="n">56.00</td><td class="n">4.10</td><td class="n">60.10</td></tr>
+<tr class="total"><th>合　計</th><td class="n">115.39</td><td class="n">11.62</td><td class="n">127.01</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>平屋のため階は 1 階のみですが、<strong>検証 2 で確定した「面×階」の枠組みはそのまま通りました</strong>（行数が 4 行になるだけ）。集計表のひな形も無修正で使えています。</p>
+
+<p>建具廻りのシーリング（変成シリコン系 10×10）は内法周長で AD 39.2m＋AW 34.3m＝73.5m。線状数量のため面積には含めず、参考として報告しています。</p>
+
+<h4>範囲判定図</h4>
+
+<p>立面と平面を 1 枚にまとめた判定図です。この案件では、<strong>②サイディング帯と③打放し帯の境界（GL+300）がどこに引かれているか</strong>と、<strong>開口がその境界をまたいでいること</strong>が見て取れます。</p>
+
+<figure class="wide">
+  <img src="image/range3-01.png" alt="長井中学校部室の範囲判定図（立面と平面）">
+  <figcaption>立面と平面の範囲判定図</figcaption>
+</figure>
+
+<h3 id="case3-time">所要時間</h3>
+
+<div class="tablewrap">
+<table>
+<caption>図面の受領（15:07）から納品（15:32）まで、計 約 25 分</caption>
+<thead><tr><th>内容</th><th>所要</th></tr></thead>
+<tbody>
+<tr><th>準備（PDF の判定・展開）</th><td class="n">2.5 分</td></tr>
+<tr><th>図面の全体把握</th><td class="n">3 分</td></tr>
+<tr><th>寸法読み（ベクトル座標の計測）</th><td class="n">10 分</td></tr>
+<tr><th>方位の確定</th><td class="n">1 分</td></tr>
+<tr><th>Excel の組み立て</th><td class="n">7 分</td></tr>
+<tr><th>範囲判定図・報告</th><td class="n">2 分</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>最も時間を食ったのは寸法読みですが、その中身は「<strong>外壁の取り合い寸法がどこか</strong>」の特定でした。通り芯 ±120／±170／±197 の 3 通りが図面内に混在しており、どれが外壁面かを決めるのに手間がかかっています。</p>
+
+<h3 id="case3-result">検証結果</h3>
+
+<p>この案件には公開された数量書がありません。規模が小さいので、<strong>出てきた数量をこちらで手計算して確かめました</strong>。検算は一致しています。</p>
+
+<div class="dlbox">
+<p><strong>検算</strong>：外形合計 148.61 −（AD 1.60㎡×7 ＋ AW 1.485㎡×7 ＝ 21.60）＝ <strong>127.01㎡</strong></p>
+</div>
+
+<p>開口部の控除は建具表の内法寸法によります。AD はアルミ製片開框ドア（防火設備）内法 800×2,000＝1.60㎡ が東面に 7 か所、AW はアルミ製引違い窓（防火設備）内法 1,350×1,100＝1.485㎡ が西面に 7 か所です。アルミ丸型ガラリ 100φ（0.01㎡）、室名札 200×100、鋼製消火器格納箱、たて樋は、いずれも 1 か所 0.5㎡以下のため積算基準どおり欠除していません。</p>
+
+<h4>この案件で確定したこと</h4>
+
+<h5>① 方位は平面図の向きだけでは決まらない</h5>
+<p>真北記号は図面の右上方向（約 35°）を指しており、平面図を見ただけでは東西南北が決まりません。立面図の内容（AD 7 か所の面＝東面、AW 7 か所の面＝西面）と、矩計図の勾配（Y1＝棟側＝高い側＝東面、Y3＝軒先側＝低い側＝西面）を突き合わせて確定しました。<strong>真北記号・立面図名・建具・矩計の勾配による 3 点照合</strong>を手順に入れています。</p>
+
+<h5>② 開口が仕上の帯をまたぐときは、帯ごとに分けて欠除する</h5>
+<p>AD（高さ 2,000、下端 GL+100）は、③打放し帯（GL〜+300）と②サイディング帯の<strong>両方にまたがります</strong>。③に 0.800×0.200×7＝1.12㎡、②に 0.800×1.800×7＝10.08㎡ と分けて控除しました。ただし<strong>0.5㎡以下かどうかの判定は開口全体（1.60㎡）で行います</strong>。分割後の断片で判定すると「0.5㎡以下だから欠除しない」となり、数量が過大になります。</p>
+
+<h5>③ 片流れ屋根の低い側の立面は、外形線の天端が向こう側の棟になる</h5>
+<p>低い側（西面）の壁の天端は、立面図の外形線ではなく<strong>妻面立面のコーナー高さ</strong>で取る必要があります。西面の高さ 2,900 は、南・北立面の西端コーナー 58.08pt＝2,899 から確定しました。</p>
+
+<h5>④ 写真がなくても判定できる</h5>
+<p>仕上表・凡例記号・矩計図の 3 点照合で代替できました。ただしその旨を報告に明記することを手順に入れています。</p>
+
+<h4>未解決・要確認</h4>
+<ul>
+<li><strong>南立面図だけ打放し帯の天端が GL+200</strong>（東・西・北立面は GL+300、矩計図 X1 詳細の露出は約 350）。図面間の不整合のため GL+300 を採用。同じ部位の寸法が 200／300／350 の 3 通りある</li>
+<li><strong>外形寸法</strong>：図示の 17,390×3,840（通り芯 ±120）を採用。サイディング外面の作図位置は通り芯 ±170（17,490×3,940、矩計図 Y1 の「100｜120」と一致）で、こちらを採ると約 +1%（+1.3㎡）</li>
+<li>棟包み・軒先水切・ケラバ金物（2%Mg 添加ガルバリウム鋼板）は板金役物として外壁に含めず、見付の上端までを外壁として計上</li>
+<li>屋根（ガルバリウム鋼板 約 70㎡）・外部床・外構（U 字溝、アスファルト舗装）は依頼外のため未計上</li>
+<li>特記仕様書 A-01 の優先順位は「現場説明事項＞特記仕様書＞各設計図＞公共建築工事標準仕様書 最新版」。横須賀市の積算基準が別にある場合は数量が変わりうる</li>
+</ul>
+</section>
+
+<!-- ======================================================================
+     検証を追記するときは、下の <section> ごとコピーして使ってください。
+     あわせて、上の目次（nav.toc）の <ol> に <li> を1つ足してください。
+     id は case4 / case4-input / case4-output / case4-time / case4-result
+     のように連番にします。
+
+<section id="case4">
+<h2>４．〇〇工事</h2>
+
+<div class="kpi">
+  <div><b>−0.0<span style="font-size:.6em">%</span></b><span>総量の誤差</span></div>
+  <div><b>0 時間 00 分</b><span>最初の依頼から最終版まで</span></div>
+  <div><b>0 面 / 0 仕上</b><span>最終版の集計範囲</span></div>
+</div>
+
+<h3 id="case4-input">案件と渡したもの</h3>
+<h3 id="case4-output">生成物</h3>
+<h3 id="case4-time">所要時間</h3>
+<h3 id="case4-result">検証結果</h3>
+</section>
+
+====================================================================== -->
+
+<!-- ============================== まとめ ============================== -->
+<section id="matome">
+<h2>まとめ</h2>
+
+<!-- ここは公開前に書き換えてください。以下はたたき台です。 -->
+
+<div class="tablewrap">
+<table>
+<caption>検証した 3 件</caption>
+<thead><tr><th>案件</th><th>建物</th><th>答え合わせの相手</th><th>結果</th></tr></thead>
+<tbody>
+<tr><th><a href="#case1">１．鵜ノ木台団地</a></th><td>RC 4階・32戸・1棟（改修）</td><td>参考数量書（公開）</td><td class="n pos">−1.0%</td></tr>
+<tr><th><a href="#case2">２．新狭山小学校Ｂ棟</a></th><td>RC 3階・4棟連続のうち1棟（改修）</td><td>参考数量書（公開）Ｂ棟 細目別内訳</td><td class="n neg">−28.8%</td></tr>
+<tr><th><a href="#case3">３．長井中学校部室</a></th><td>軽量鉄骨 平屋・66.78㎡（新築）</td><td>手計算による検算（数量書の公開なし）</td><td class="n pos">検算一致</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>3 件の結果は大きく違いました。ただし、<strong>外し方の中身は 3 件とも同じ種類</strong>です。縮尺の逆算、外形の計測、建具内法による開口控除——つまり<strong>測って集計する部分は安定して合います</strong>。外すのは決まって「<strong>どこまでを対象に含めるか</strong>」の判断でした。</p>
+
+<p>1 件目は総量が 1.0% で合った一方、外壁と軒裏の<strong>配分</strong>を 60〜80㎡ 取り違えました。2 件目は 5 項目の計で 29% 足りず、原因は開口部の見込、パラペットの内側と笠木、隣棟で隠れると判断して除外した区間——いずれも<strong>範囲の線引き</strong>です。3 件目は、1 棟独立・平屋・仕上 2 種類で範囲の解釈が一通りしかなく、25 分で検算の通る数量が出ました。計測の精度で外したものは、3 件を通して 1 つもありません。</p>
+
+<p>つまり<strong>精度を決めるのは建物の大小ではなく、範囲判断の難易度</strong>です。棟が連続していて隣棟に隠れる面があり、屋上や見込を含むかどうかが決まっていない案件ほど外します。</p>
+
+<p>そこから言えることは単純です。<strong>最初に範囲を決めてから渡す。</strong>「外壁の数量を拾って」ではなく、内訳書の工種構成（撤去／下地調整／仕上塗材／鉄部／雑工事）を示し、見込・笠木・パラペット内側・屋上を含むのかどうかまで指定する。2 件目で範囲指定を「見付面と見上げ面」と狭くしたことが、そのまま 29% の不足になっています。</p>
+
+<p>図面の渡し方にも答えが出ました。<strong>立面図だけでは足りません。</strong>立面図には隣棟が同じ線幅で描き込まれ、階ごとの形も分かりません。2 件目では、この誤りだけで 3 回作り直しています。各階平面図を必ず一緒に渡し、棟の範囲は平面図で決めるのが前提です。3 件目では、片流れ屋根の低い側の壁の高さが立面の外形線では取れないという別の形で、同じことが出ています。</p>
+
+<p>一方、<strong>外観写真は必須ではありませんでした。</strong>3 件目は未完成の新築で写真が存在しませんが、仕上表・凡例記号・矩計図の 3 点照合で材質を判定できています。写真は「どの部位がどの材質か」の確認を速めるもので、無ければ図面の中で代替が効きます。</p>
+
+<p>そのうえでの効き目は、人が検算できる形の「下拾い」が短時間で揃うことです。数量計算書に外形と欠除の計算過程が残り、不確かな箇所は要確認として明示されるため、人は<strong>ゼロから拾うのではなく、怪しい行だけを突いて直させる</strong>作業に変わります。1 件目では人の指摘 1 回で 50㎡ の誤りが見つかり、2 件目では 3 回の指摘で棟の範囲が確定しました。<strong>いずれの案件も、そのまま見積の根拠にできる精度ではありませんが、下拾いの道具としては実用域にあります。</strong></p>
+
+<p>3 件に共通して、スキル側は毎回修正しています。要確認として報告された箇所がそのまま改訂点になるので、<strong>検証を重ねるほど「どこを確認すべきか」の精度が上がる</strong>という形で効いています。</p>
+
+<p>次の検証では、最初に内訳書の工種構成をすり合わせたうえで、面積に加えて線状数量（シーリング・廻縁）とヶ所数（爆裂補修）まで含めた拾いを試します。</p>
+
+</section>
+
+<footer>
+<p><strong>スキル</strong>：<a href="https://github.com/ters-marketing/gaiheki-shiage-sekisan">gaiheki-shiage-sekisan</a>（MIT License）</p>
+<p><strong>出典</strong></p>
+<ul>
+<li>狭山市市営住宅鵜ノ木台団地外壁等改修工事 設計図・参考数量書（埼玉県狭山市 公開図書、2026年4月13日公告）</li>
+<li>狭山市立新狭山小学校校舎改修工事 設計図・参考数量書（埼玉県狭山市 公開図書、2026年4月15日公告）</li>
+<li>市立長井中学校部室新築工事 設計書・図面（神奈川県横須賀市 公開図書）</li>
+<li>公共建築数量積算基準（令和5年改定）</li>
+</ul>
+<p>本ページに掲載した数量はスキルの出力であり、実施設計・見積の根拠として使えるものではありません。参考数量書の数値は答え合わせのために引用したもので、著作権は発注者に帰属します。</p>
+</footer>
+
+</div>
+</body>
+</html>
