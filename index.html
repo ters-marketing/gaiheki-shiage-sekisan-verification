@@ -37,7 +37,9 @@ body{
   font-size:16px; line-height:1.85; letter-spacing:.01em;
 }
 .wrap{max-width:900px; margin:0 auto; padding:0 20px 96px}
-header.hd{border-bottom:1px solid var(--line); margin-bottom:36px; padding:56px 0 28px}
+.sitebar{display:flex; justify-content:flex-end; align-items:center; padding:20px 0 0}
+.sitebar img{display:block; height:42px; width:auto}
+header.hd{border-bottom:1px solid var(--line); margin-bottom:36px; padding:30px 0 28px}
 .eyebrow{font-size:13px; letter-spacing:.14em; color:var(--accent); font-weight:700; margin:0 0 14px}
 h1{font-size:28px; line-height:1.5; margin:0 0 18px; font-weight:700}
 h1 .code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.82em; background:var(--soft); border:1px solid var(--line); border-radius:5px; padding:1px 7px; white-space:nowrap}
@@ -99,7 +101,9 @@ figcaption{font-size:13px; color:var(--sub); padding:9px 12px; background:#fff; 
 footer{border-top:1px solid var(--line); margin-top:64px; padding-top:22px; font-size:13.5px; color:var(--sub)}
 footer ul{padding-left:1.3em}
 @media(max-width:640px){
-  header.hd{padding:36px 0 22px}
+  header.hd{padding:22px 0 22px}
+  .sitebar{padding:14px 0 0}
+  .sitebar img{height:32px}
   h1{font-size:23px}
   h2{font-size:19px; margin:78px 0 16px; padding:10px 14px}
   h3{font-size:17px}
@@ -118,6 +122,10 @@ footer ul{padding-left:1.3em}
 </head>
 <body>
 <div class="wrap">
+
+<div class="sitebar">
+  <a href="https://www.ters.or.jp"><img src="image/logo.jpg" alt="一般社団法人街と暮らし環境再生機構"></a>
+</div>
 
 <header class="hd">
   <h1>Claude向けエージェントSkills<br><span class="code">gaiheki-shiage-sekisan</span>（外部仕上数量積算）</h1>
@@ -1434,6 +1442,32 @@ footer ul{padding-left:1.3em}
 <p>次の検証では、最初に内訳書の工種構成をすり合わせたうえで、面積に加えて線状数量（シーリング・廻縁）とヶ所数（爆裂補修）まで含めた拾いを試します。</p>
 
 </section>
+
+<h2>運営者</h2>
+
+<div class="tablewrap">
+<table class="dl">
+<caption>機構概要</caption>
+<tbody>
+<tr><th>法人名</th><td>一般社団法人街と暮らし環境再生機構<br>
+（英文名 Town and living Environment Reproduction Society。略称 TERS）</td></tr>
+<tr><th>設立</th><td>2010年10月1日</td></tr>
+<tr><th>事務局所在地</th><td>
+〒210-0852<br>
+神奈川県川崎市川崎区鋼管通４丁目５番３号 岡村建興ビル３階<br>
+TEL：044-201-7411<br>
+Mail：<a href="mailto:info@ters.or.jp">info@ters.or.jp</a></td></tr>
+<tr><th>役員</th><td>
+代表理事　岡村 清孝<br>
+常務理事・研修及び業務支援統括　中嶋 俊一</td></tr>
+<tr><th>主な事業内容</th><td>
+赤外線建物診断技能師にかかわる研修<br>
+その他認定資格の企画・運営<br>
+赤外線建物診断の受託活動 他</td></tr>
+<tr><th>ウェブサイト</th><td><a href="https://www.ters.or.jp">https://www.ters.or.jp</a></td></tr>
+</tbody>
+</table>
+</div>
 
 <footer>
 <p><strong>スキル</strong>：<a href="https://github.com/ters-marketing/gaiheki-shiage-sekisan">gaiheki-shiage-sekisan</a>（MIT License）</p>
