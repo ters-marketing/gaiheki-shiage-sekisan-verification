@@ -42,7 +42,8 @@ header.hd{border-bottom:1px solid var(--line); margin-bottom:36px; padding:56px 
 h1{font-size:28px; line-height:1.5; margin:0 0 18px; font-weight:700}
 h1 .code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.82em; background:var(--soft); border:1px solid var(--line); border-radius:5px; padding:1px 7px; white-space:nowrap}
 .lead{font-size:16.5px; color:var(--sub); margin:0}
-h2{font-size:21px; margin:62px 0 18px; padding-bottom:10px; border-bottom:2px solid var(--ink); font-weight:700; scroll-margin-top:18px}
+h2{font-size:21px; line-height:1.45; margin:92px 0 20px; padding:12px 18px; background:var(--ink); color:#fff; border:0; border-radius:5px; font-weight:700; scroll-margin-top:18px; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+h2 .code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.86em; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.32); border-radius:5px; padding:1px 7px; white-space:nowrap}
 h3{font-size:18px; margin:40px 0 14px; padding-left:11px; border-left:4px solid var(--accent); font-weight:700; scroll-margin-top:18px}
 h4{font-size:16px; margin:28px 0 10px; font-weight:700}
 h5{font-size:15px; margin:22px 0 8px; font-weight:700; color:#33363b}
@@ -53,7 +54,7 @@ a{color:var(--accent)}
 .note{font-size:14px; color:var(--sub)}
 /* 目次 */
 nav.toc{border:1px solid var(--line); border-radius:8px; background:var(--soft); padding:20px 24px; margin:0 0 8px}
-nav.toc h2{font-size:15px; letter-spacing:.08em; margin:0 0 12px; padding:0; border:0}
+nav.toc h2{font-size:15px; letter-spacing:.08em; margin:0 0 12px; padding:0; border:0; background:none; color:var(--ink); border-radius:0}
 nav.toc ol{list-style:none; counter-reset:toc; margin:0; padding:0}
 nav.toc > ol > li{counter-increment:toc; margin:0 0 12px; padding:0}
 nav.toc > ol > li:last-child{margin:0}
@@ -100,7 +101,7 @@ footer ul{padding-left:1.3em}
 @media(max-width:640px){
   header.hd{padding:36px 0 22px}
   h1{font-size:23px}
-  h2{font-size:19px; margin:48px 0 16px}
+  h2{font-size:19px; margin:78px 0 16px; padding:10px 14px}
   h3{font-size:17px}
   body{font-size:15.5px}
   nav.toc{padding:16px 18px}
@@ -119,9 +120,28 @@ footer ul{padding-left:1.3em}
 <div class="wrap">
 
 <header class="hd">
-  <p class="eyebrow">検証結果公開ページ</p>
-  <h1>Claude 向けエージェントスキル<br><span class="code">gaiheki-shiage-sekisan</span>（外壁仕上数量積算）の効果測定</h1>
+  <h1>Claude向けエージェントSkills<br><span class="code">gaiheki-shiage-sekisan</span>（外部仕上数量積算）</h1>
   <img src="image/header.png" alt="" style="display:block;width:100%;height:auto;border-radius:8px;margin:0 0 28px">
+  <h2>Claude向けエージェントSkills<br><span class="code">gaiheki-shiage-sekisan</span>（外部仕上数量積算）のご紹介</h2>
+
+  <p><strong>設計図書を渡すと、外壁・外部天井の数量を拾い、Excel で仕上集計表にまとめてくれる Claude のスキルです。</strong></p>
+
+  <p><strong>各外壁面ごとの数量計算書もついているので、数量計算書をもとにユーザーは集計結果の検証を行い、必要に応じて修正を加えるだけで外部仕上積算が可能となります。</strong></p>
+
+  <p>外壁劣化診断や外部仕上改修・修繕の見積、長期修繕計画、調査範囲の確認など、図面から面積を拾う作業を自動化します。「公共建築数量積算基準」準拠です。</p>
+
+  <p>CADソフトもプログラミングの知識も要りません。Claudeに図面を渡して「外壁の数量を拾って」と頼むだけです。</p>
+
+  <p>完全無欠で完璧な結果は出せませんが、繁忙期で取り急ぎ「エイヤッ」で出さざるを得ない場面や、たたき台として使えます。</p>
+
+  <p>出力された仕上集計表には数量計算書も付属しますので、精緻な結果が必要な場合は、数量計算書をご確認いただき適宜修正を加えることで目的が達成できます。</p>
+
+  <div class="dlbox">
+    <p><strong>スキルのダウンロードはこちらから</strong></p>
+    <p class="note"><a href="https://github.com/ters-marketing/gaiheki-shiage-sekisan">github.com/ters-marketing/gaiheki-shiage-sekisan</a></p>
+  </div>
+
+  <h2>Claude向けエージェントSkills<br><span class="code">gaiheki-shiage-sekisan</span>（外部仕上数量積算）の効果測定、検証</h2>
   <p class="lead">公開されている公共工事の設計図書を用い、スキルが拾った外壁仕上の数量を、同じ案件の参考数量書と突き合わせた記録です。案件ごとに追記していきます。</p>
 </header>
 
