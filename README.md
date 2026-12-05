@@ -5,7 +5,6 @@
 Claude 向けエージェントスキル **gaiheki-shiage-sekisan（外壁仕上数量積算）** の効果測定の記録を公開するための、単体の静的ページです。
 
 - スキル本体： https://github.com/ters-marketing/gaiheki-shiage-sekisan （MIT License）
-- 公開場所： （アップロード先の URL を記入）
 
 ## このページの趣旨
 
