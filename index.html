@@ -3,11 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>外壁仕上数量積算スキル（ClaudeｴｰｼﾞｪﾝﾄSkills：gaiheki-shiage-sekisan）検証結果｜公共工事の設計図書による効果測定</title>
-<meta name="description" content="公開されている公共工事の設計図書を用い、Claude向けエージェントスキル gaiheki-shiage-sekisan（外壁仕上数量積算）が拾った数量を、同じ案件で公開されている参考数量書と突き合わせた検証記録。">
+<title>生成AI Claudeで外部仕上の数量集計を自動化しよう | 外部仕上数量積算スキル（Claude ｴｰｼﾞｪﾝﾄSkills : gaiheki-shiage-sekisan）</title>
+<meta name="description" content="設計図書から外壁・外部天井の数量を拾い、Excelで仕上集計表にまとめてくれる 生成AI Claude のスキルツールです。各外壁面ごとの数量計算書もついているので、数量計算書をもとに集計結果の検証が可能。外部仕上数量集計のDX化が期待できます。">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KL9DN3MZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
 <meta property="og:type" content="article">
-<meta property="og:title" content="外壁仕上数量積算スキル（gaiheki-shiage-sekisan）検証結果">
-<meta property="og:description" content="公共工事の設計図だけを渡して外壁仕上の数量を拾わせ、公開されている参考数量書と突き合わせた記録。">
+<meta property="og:title" content="生成AI Claudeで外部仕上の数量集計を自動化しよう | 外部仕上数量積算スキル（Claude ｴｰｼﾞｪﾝﾄSkills : gaiheki-shiage-sekisan）">
+<meta property="og:description" content="設計図書から外壁・外部天井の数量を拾い、Excelで仕上集計表にまとめてくれる 生成AI Claude のスキルツールです。各外壁面ごとの数量計算書もついているので、数量計算書をもとに集計結果の検証が可能。外部仕上数量集計のDX化が期待できます。">
 <meta property="og:url" content="https://ters-marketing.github.io/gaiheki-shiage-sekisan-verification/">
 <meta property="og:site_name" content="一般社団法人街と暮らし環境再生機構（TERS）">
 <meta property="og:locale" content="ja_JP">
@@ -16,12 +22,12 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Claude 向けエージェントSkills gaiheki-shiage-sekisan（外部仕上数量積算）の効果検証プロジェクト">
+<meta property="og:image:alt" content="Claude 向けエージェントSkills : gaiheki-shiage-sekisan（外部仕上数量積算）">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="外壁仕上数量積算スキル（gaiheki-shiage-sekisan）検証結果">
-<meta name="twitter:description" content="公共工事の設計図だけを渡して外壁仕上の数量を拾わせ、公開されている参考数量書と突き合わせた記録。合った項目と同じ重みで、外した項目とその原因も載せています。">
+<meta name="twitter:title" content="生成AI Claudeで外部仕上の数量集計を自動化しよう | 外部仕上数量積算スキル（Claude ｴｰｼﾞｪﾝﾄSkills : gaiheki-shiage-sekisan）">
+<meta name="twitter:description" content="設計図書から外壁・外部天井の数量を拾い、Excelで仕上集計表にまとめてくれる 生成AI Claude のスキルツールです。各外壁面ごとの数量計算書もついているので、数量計算書をもとに集計結果の検証が可能。外部仕上数量集計のDX化が期待できます。">
 <meta name="twitter:image" content="https://ters-marketing.github.io/gaiheki-shiage-sekisan-verification/image/ogp.png?v=20261205">
-<meta name="twitter:image:alt" content="Claude 向けエージェントSkills gaiheki-shiage-sekisan（外部仕上数量積算）の効果検証プロジェクト">
+<meta name="twitter:image:alt" content="Claude 向けエージェントSkills : gaiheki-shiage-sekisan（外部仕上数量積算）">
 <meta name="thumbnail" content="https://ters-marketing.github.io/gaiheki-shiage-sekisan-verification/image/ogp.png?v=20261205">
 <link rel="canonical" href="https://ters-marketing.github.io/gaiheki-shiage-sekisan-verification/">
 <style>
@@ -130,22 +136,22 @@ footer ul{padding-left:1.3em}
 <header class="hd">
   <h1>Claude向けエージェントSkills<br><span class="code">gaiheki-shiage-sekisan</span>（外部仕上数量積算）</h1>
   <img src="image/header.png" alt="" style="display:block;width:100%;height:auto;border-radius:8px;margin:0 0 28px">
-  <h2>Claude向けエージェントSkills<br><span class="code">gaiheki-shiage-sekisan</span>（外部仕上数量積算）のご紹介</h2>
+  <h2>生成AI Claudeで外部仕上の数量集計を自動化しよう</h2>
 
   <p><strong>設計図書を渡すと、外壁・外部天井の数量を拾い、Excel で仕上集計表にまとめてくれる Claude のスキルです。</strong></p>
 
-  <p><strong>各外壁面ごとの数量計算書もついているので、数量計算書をもとにユーザーは集計結果の検証を行い、必要に応じて修正を加えるだけで外部仕上積算が可能となります。</strong></p>
+  <p><strong>各外壁面ごとの数量計算書もついているので、数量計算書をもとにユーザーは集計結果の検証も可能となり、外部仕上数量積算業務を補助します。</strong></p>
 
-  <p>外壁劣化診断や外部仕上改修・修繕の見積、長期修繕計画、調査範囲の確認など、図面から面積を拾う作業を自動化します。「公共建築数量積算基準」準拠です。</p>
+  <p>外壁劣化診断や外部仕上改修・修繕の見積、長期修繕計画、調査範囲の確認など、図面から面積を拾う業務DXツールです（「公共建築数量積算基準」準拠）。</p>
 
   <p>CADソフトもプログラミングの知識も要りません。Claudeに図面を渡して「外壁の数量を拾って」と頼むだけです。</p>
 
-  <p>完全無欠で完璧な結果は出せませんが、繁忙期で取り急ぎ「エイヤッ」で出さざるを得ない場面や、たたき台として使えます。</p>
+  <p>完全無欠で完璧な結果は出せませんが、繁忙期に手が回らず、急ぎ「エイヤッ」で見積を出さざるを得ない場面や、「概算積算」、「数量集計のたたき台」として使えます。</p>
 
   <p>出力された仕上集計表には数量計算書も付属しますので、精緻な結果が必要な場合は、数量計算書をご確認いただき適宜修正を加えることで目的が達成できます。</p>
 
   <div class="dlbox">
-    <p><strong>スキルのダウンロードはこちらから</strong></p>
+    <p><strong>ClaudeエージェントSkill：gaiheki-shiage-sekisan（外部仕上数量積算）のダウンロードはこちらから</strong></p>
     <p class="note"><a href="https://github.com/ters-marketing/gaiheki-shiage-sekisan">github.com/ters-marketing/gaiheki-shiage-sekisan</a></p>
   </div>
 
@@ -159,7 +165,7 @@ footer ul{padding-left:1.3em}
 
 <p>使ったモデルとスキルのバージョンは案件ごとに書いてあります。モデルが変われば結果も変わるため、追試のときは同じ条件かどうかを確かめてください。</p>
 
-<p>積算の自動化は「平均的にどれくらい合うか」よりも、<strong>どこで外すか</strong>のほうが実務では重要です。そのため、合った項目と同じ重みで、外した項目とその原因も載せています。</p>
+<p>積算の自動化は「平均的にどれくらい合致したか」よりも、<strong>どこがズレていたか</strong>のほうが実務では重要です。そのため、合致した項目と同じ重みで、ズレた項目とその原因も載せています。</p>
 
 <!-- ============ 目次：検証を追記したら、ここに <li> を1つ足してください ============ -->
 <nav class="toc">
